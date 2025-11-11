@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Loyalti CRUD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3498db;
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .message.error {
+            background-color: #fadbd8;
+            color: #c0392b;
+            border: 1px solid #e74c3c;
+        }
+
+        .message.success {
+            background-color: #d5f4e6;
+            color: #27ae60;
+            border: 1px solid #2ecc71;
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid #3498db;
+            color: #3498db;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Sistem Loyalti & Poin</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="loginSection">
+            <div class="login-form">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="mainSection" class="hidden">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="pointsBalance">0</div>
+                    <div class="stat-label">Total Poin</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="membershipTier">Bronze</div>
+                    <div class="stat-label">Keanggotaan</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pointsToNextReward">0</div>
+                    <div class="stat-label">Poin ke Hadiah</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTransactions">0</div>
+                    <div class="stat-label">Total Transaksi</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="dashboard">Dashboard</div>
+                <div class="tab" data-tab="customers">Pelanggan</div>
+                <div class="tab" data-tab="transactions">Transaksi</div>
+                <div class="tab" data-tab="vouchers">Voucher</div>
+                <div class="tab" data-tab="promotions">Promosi</div>
+                <div class="tab" data-tab="stores">Toko</div>
+                <button id="logoutBtn" class="btn" style="margin-left: auto;">Logout</button>
+            </div>
+
+            <div id="dashboardTab" class="tab-content">
+                <div class="card">
+                    <h3 class="card-title">Statistik Pelanggan</h3>
+                    <p>Nama: <span id="customerName"></span></p>
+                    <p>Email: <span id="customerEmail"></span></p>
+                    <p>Keanggotaan: <span id="customerMembership"></span></p>
+                    <p>Total Poin: <span id="customerPoints"></span></p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Transaksi Terbaru</h3>
+                    <table id="recentTransactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Toko</th>
+                                <th>Deskripsi</th>
+                                <th>Jumlah</th>
+                                <th>Poin</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Voucher Tersedia</h3>
+                    <table id="vouchersTable">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Deskripsi</th>
+                                <th>Poin Dibutuhkan</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Promosi Aktif</h3>
+                    <div id="activePromotions"></div>
+                </div>
+            </div>
+
+            <div id="customersTab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Tambah Pelanggan Baru</h3>
+                    <form id="addCustomerForm">
+                        <div class="form-group">
+                            <label>Nama:</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Keanggotaan:</label>
+                            <select name="membership_tier">
+                                <option value="Bronze">Bronze</option>
+                                <option value="Silver">Silver</option>
+                                <option value="Gold">Gold</option>
+                                <option value="Platinum">Platinum</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Poin:</label>
+                            <input type="number" name="total_points" value="0">
+                        </div>
+                        <button type="submit" class="btn">Tambah Pelanggan</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Daftar Pelanggan</h3>
+                    <table id="customersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Keanggotaan</th>
+                                <th>Total Poin</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="transactionsTab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Tambah Transaksi Baru</h3>
+                    <form id="addTransactionForm">
+                        <div class="form-group">
+                            <label>ID Pelanggan:</label>
+                            <input type="number" name="customer_id" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal:</label>
+                            <input type="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Toko:</label>
+                            <input type="text" name="store" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi:</label>
+                            <input type="text" name="description" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jumlah:</label>
+                            <input type="number" name="amount" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Poin Diperoleh:</label>
+                            <input type="number" name="points_earned" required>
+                        </div>
+                        <button type="submit" class="btn">Tambah Transaksi</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Daftar Transaksi</h3>
+                    <table id="transactionsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ID Pelanggan</th>
+                                <th>Tanggal</th>
+                                <th>Toko</th>
+                                <th>Deskripsi</th>
+                                <th>Jumlah</th>
+                                <th>Poin</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="vouchersTab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Tambah Voucher Baru</h3>
+                    <form id="addVoucherForm">
+                        <div class="form-group">
+                            <label>Nama:</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Poin Dibutuhkan:</label>
+                            <input type="number" name="points_required" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi:</label>
+                            <input type="text" name="description" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Toko:</label>
+                            <input type="text" name="stores" placeholder="Contoh: Toko A, Toko B">
+                        </div>
+                        <button type="submit" class="btn">Tambah Voucher</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Daftar Voucher</h3>
+                    <table id="allVouchersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Deskripsi</th>
+                                <th>Poin Dibutuhkan</th>
+                                <th>Toko</th>
+                                <th>Aktif</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="promotionsTab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Promosi Aktif</h3>
+                    <div id="allActivePromotions"></div>
+                </div>
+            </div>
+
+            <div id="storesTab" class="tab-content hidden">
+                <div class="card">
+                    <h3 class="card-title">Toko Berpartisipasi</h3>
+                    <table id="storesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Toko</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let data = {
+            customers: [],
+            transactions: [],
+            vouchers: [],
+            promotions: [],
+            settings: {
+                points_per_rupiah: 1,
+                current_customer_id: 1
+            }
+        };
+
+        // Current user state
+        let currentUser = null;
+
+        // Load data from JSON file
+        async function loadData() {
+            try {
+                const response = await fetch('data.json');
+                const jsonData = await response.json();
+                data = jsonData;
+                
+                // Update current customer data if available
+                if (currentUser) {
+                    updateDashboard();
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                // If file doesn't exist, use default data
+                data = {
+                    customers: [
+                        {
+                            'id': 1,
+                            'name': 'John Doe',
+                            'email': 'john.doe@example.com',
+                            'membership_tier': 'Gold',
+                            'total_points': 2450,
+                            'next_reward_threshold': 3000,
+                            'birthday_month': 5
+                        },
+                        {
+                            'id': 2,
+                            'name': 'Jane Smith',
+                            'email': 'jane.smith@example.com',
+                            'membership_tier': 'Silver',
+                            'total_points': 1200,
+                            'next_reward_threshold': 1500,
+                            'birthday_month': 8
+                        }
+                    ],
+                    transactions: [
+                        {
+                            'id': 1,
+                            'customer_id': 1,
+                            'date': '2025-10-12',
+                            'store': 'Grocery Store A',
+                            'description': 'Weekly groceries',
+                            'amount': 120.50,
+                            'points_earned': 120,
+                            'status': 'Completed'
+                        },
+                        {
+                            'id': 2,
+                            'customer_id': 1,
+                            'date': '2025-10-10',
+                            'store': 'Electronics Shop',
+                            'description': 'New headphones',
+                            'amount': 350.00,
+                            'points_earned': 350,
+                            'status': 'Completed'
+                        },
+                        {
+                            'id': 3,
+                            'customer_id': 2,
+                            'date': '2025-10-08',
+                            'store': 'Clothing Boutique',
+                            'description': 'Winter jacket',
+                            'amount': 85.75,
+                            'points_earned': 85,
+                            'status': 'Completed'
+                        }
+                    ],
+                    vouchers: [
+                        {
+                            'id': 1,
+                            'name': 'Rp10.000 OFF',
+                            'points_required': 1000,
+                            'description': 'Hemat Rp10.000 untuk pembelian Rp50.000 atau lebih',
+                            'stores': ['All Participating Stores'],
+                            'active': true
+                        },
+                        {
+                            'id': 2,
+                            'name': '15% OFF',
+                            'points_required': 2500,
+                            'description': 'Enjoy 15% off your entire purchase',
+                            'stores': ['All Participating Stores'],
+                            'active': true
+                        },
+                        {
+                            'id': 3,
+                            'name': 'Rp25.000 OFF',
+                            'points_required': 5000,
+                            'description': 'Hemat Rp25.000 untuk pembelian Rp100.000 atau lebih',
+                            'stores': ['Electronics Category'],
+                            'active': true
+                        }
+                    ],
+                    promotions: [
+                        {
+                            'id': 1,
+                            'title': 'Double Points Weekend',
+                            'description': 'Earn double points on all purchases during the upcoming weekend (Oct 18-20).',
+                            'valid_from': '2025-10-18',
+                            'valid_to': '2025-10-20',
+                            'eligibility': ['Gold', 'Platinum'],
+                            'active': true
+                        }
+                    ],
+                    settings: {
+                        points_per_rupiah: 1,
+                        current_customer_id: 1
+                    }
+                };
+                
+                if (currentUser) {
+                    updateDashboard();
+                }
+            }
+        }
+
+        // Get current customer data
+        function getCurrentCustomer() {
+            return data.customers.find(customer => customer.id === data.settings.current_customer_id) || null;
+        }
+
+        // Update dashboard with customer data
+        function updateDashboard() {
+            const customer = getCurrentCustomer();
+            if (!customer) return;
+
+            document.getElementById('customerName').textContent = customer.name;
+            document.getElementById('customerEmail').textContent = customer.email;
+            document.getElementById('customerMembership').textContent = customer.membership_tier;
+            document.getElementById('customerPoints').textContent = customer.total_points;
+            document.getElementById('pointsBalance').textContent = customer.total_points;
+            document.getElementById('membershipTier').textContent = customer.membership_tier;
+            document.getElementById('pointsToNextReward').textContent = customer.next_reward_threshold - customer.total_points;
+
+            // Update recent transactions
+            const customerTransactions = data.transactions.filter(t => t.customer_id === customer.id);
+            const recent = customerTransactions.slice(0, 5);
+            const tbody = document.querySelector('#recentTransactionsTable tbody');
+            tbody.innerHTML = '';
+            recent.forEach(transaction => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${transaction.date}</td>
+                    <td>${transaction.store}</td>
+                    <td>${transaction.description}</td>
+                    <td>Rp${transaction.amount.toFixed(2)}</td>
+                    <td>${transaction.points_earned}</td>
+                    <td>${transaction.status}</td>
+                `;
+            });
+
+            // Update vouchers
+            const vouchersTbody = document.querySelector('#vouchersTable tbody');
+            vouchersTbody.innerHTML = '';
+            data.vouchers.forEach(voucher => {
+                const canRedeem = customer.total_points >= voucher.points_required;
+                const row = vouchersTbody.insertRow();
+                row.innerHTML = `
+                    <td>${voucher.name}</td>
+                    <td>${voucher.description}</td>
+                    <td>${voucher.points_required}</td>
+                    <td>${voucher.active ? 'Aktif' : 'Tidak Aktif'}</td>
+                    <td>
+                        <button class="btn ${canRedeem ? 'btn-success' : 'btn'}" 
+                                ${canRedeem ? '' : 'disabled'} 
+                                onclick="redeemVoucher(${voucher.id})">Tukar</button>
+                    </td>
+                `;
+            });
+
+            // Update active promotions
+            const today = new Date();
+            const activePromotions = data.promotions.filter(promo => {
+                const validFrom = new Date(promo.valid_from);
+                const validTo = new Date(promo.valid_to);
+                const isEligible = promo.eligibility.includes(customer.membership_tier) || 
+                                  promo.eligibility[0] === 'All';
+                return promo.active && today >= validFrom && today <= validTo && isEligible;
+            });
+
+            const promotionsDiv = document.getElementById('activePromotions');
+            promotionsDiv.innerHTML = '';
+            activePromotions.forEach(promo => {
+                const promoDiv = document.createElement('div');
+                promoDiv.className = 'card';
+                promoDiv.innerHTML = `
+                    <h4>${promo.title}</h4>
+                    <p>${promo.description}</p>
+                    <p>Valid: ${promo.valid_from} - ${promo.valid_to}</p>
+                `;
+                promotionsDiv.appendChild(promoDiv);
+            });
+        }
+
+        // Render all customers
+        function renderCustomers() {
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = '';
+            data.customers.forEach(customer => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.membership_tier}</td>
+                    <td>${customer.total_points}</td>
+                    <td>
+                        <button class="btn btn-success" onclick="switchCustomer(${customer.id})">Pilih</button>
+                    </td>
+                `;
+            });
+        }
+
+        // Render all transactions
+        function renderTransactions() {
+            const tbody = document.querySelector('#transactionsTable tbody');
+            tbody.innerHTML = '';
+            data.transactions.forEach(transaction => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${transaction.id}</td>
+                    <td>${transaction.customer_id}</td>
+                    <td>${transaction.date}</td>
+                    <td>${transaction.store}</td>
+                    <td>${transaction.description}</td>
+                    <td>Rp${transaction.amount.toFixed(2)}</td>
+                    <td>${transaction.points_earned}</td>
+                    <td>${transaction.status}</td>
+                `;
+            });
+        }
+
+        // Render all vouchers
+        function renderAllVouchers() {
+            const tbody = document.querySelector('#allVouchersTable tbody');
+            tbody.innerHTML = '';
+            data.vouchers.forEach(voucher => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${voucher.id}</td>
+                    <td>${voucher.name}</td>
+                    <td>${voucher.description}</td>
+                    <td>${voucher.points_required}</td>
+                    <td>${voucher.stores.join(', ')}</td>
+                    <td>${voucher.active ? 'Aktif' : 'Tidak Aktif'}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteVoucher(${voucher.id})">Hapus</button>
+                    </td>
+                `;
+            });
+        }
+
+        // Render all promotions
+        function renderPromotions() {
+            const today = new Date();
+            const activePromotions = data.promotions.filter(promo => {
+                const validFrom = new Date(promo.valid_from);
+                const validTo = new Date(promo.valid_to);
+                return promo.active && today >= validFrom && today <= validTo;
+            });
+
+            const promotionsDiv = document.getElementById('allActivePromotions');
+            promotionsDiv.innerHTML = '';
+            activePromotions.forEach(promo => {
+                const promoDiv = document.createElement('div');
+                promoDiv.className = 'card';
+                promoDiv.innerHTML = `
+                    <h4>${promo.title}</h4>
+                    <p>${promo.description}</p>
+                    <p>Valid: ${promo.valid_from} - ${promo.valid_to}</p>
+                    <p>Eligibility: ${promo.eligibility.join(', ')}</p>
+                `;
+                promotionsDiv.appendChild(promoDiv);
+            });
+        }
+
+        // Render participating stores
+        function renderStores() {
+            // Get unique stores from transactions
+            const stores = [...new Set(data.transactions.map(t => t.store))];
+            const tbody = document.querySelector('#storesTable tbody');
+            tbody.innerHTML = '';
+            
+            stores.forEach((store, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${store}</td>
+                `;
+            });
+        }
+
+        // Switch current customer
+        function switchCustomer(customerId) {
+            data.settings.current_customer_id = customerId;
+            updateDashboard();
+        }
+
+        // Redeem voucher
+        function redeemVoucher(voucherId) {
+            const customer = getCurrentCustomer();
+            const voucher = data.vouchers.find(v => v.id === voucherId);
+            
+            if (!customer || !voucher || !voucher.active) {
+                alert('Pelanggan atau voucher tidak valid');
+                return;
+            }
+            
+            if (customer.total_points < voucher.points_required) {
+                alert('Poin tidak mencukupi');
+                return;
+            }
+            
+            // Deduct points from customer
+            customer.total_points -= voucher.points_required;
+            
+            // Add redemption transaction
+            const transaction = {
+                id: data.transactions.length + 1,
+                customer_id: customer.id,
+                date: new Date().toISOString().split('T')[0],
+                store: 'Penukaran Voucher',
+                description: `Ditukar: ${voucher.name}`,
+                amount: 0,
+                points_earned: -voucher.points_required,
+                status: 'Ditukarkan'
+            };
+            data.transactions.push(transaction);
+            
+            alert(`Voucher ${voucher.name} berhasil ditukarkan!`);
+            updateDashboard();
+        }
+
+        // Delete voucher
+        function deleteVoucher(voucherId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus voucher ini?')) {
+                return;
+            }
+            
+            data.vouchers = data.vouchers.filter(v => v.id !== voucherId);
+            renderAllVouchers();
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Login function
+        function login(username, password) {
+            // Simple validation - in a real app, this would be more secure
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = { username, role: 'admin' };
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('mainSection').classList.remove('hidden');
+                updateDashboard();
+                renderCustomers();
+                renderTransactions();
+                renderAllVouchers();
+                renderPromotions();
+                renderStores();
+                return true;
+            } else {
+                alert('Login gagal. Username atau password salah.');
+                return false;
+            }
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('mainSection').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData().then(() => {
+                // Set up event listeners
+                document.getElementById('loginForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const username = document.getElementById('username').value;
+                    const password = document.getElementById('password').value;
+                    login(username, password);
+                });
+
+                document.getElementById('logoutBtn').addEventListener('click', logout);
+
+                // Set up tab switching
+                document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        showTab(this.getAttribute('data-tab'));
+                    });
+                });
+
+                // Set up form submissions
+                document.getElementById('addCustomerForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (currentUser && currentUser.role === 'admin') {
+                        const formData = new FormData(this);
+                        const customer = {
+                            id: data.customers.length + 1,
+                            name: formData.get('name'),
+                            email: formData.get('email'),
+                            membership_tier: formData.get('membership_tier'),
+                            total_points: parseInt(formData.get('total_points')) || 0,
+                            next_reward_threshold: 1000,
+                            birthday_month: 1
+                        };
+                        data.customers.push(customer);
+                        renderCustomers();
+                        this.reset();
+                    } else {
+                        alert('Akses ditolak. Hanya admin yang dapat menambah pelanggan.');
+                    }
+                });
+
+                document.getElementById('addTransactionForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (currentUser) {
+                        const formData = new FormData(this);
+                        const transaction = {
+                            id: data.transactions.length + 1,
+                            customer_id: parseInt(formData.get('customer_id')),
+                            date: formData.get('date'),
+                            store: formData.get('store'),
+                            description: formData.get('description'),
+                            amount: parseFloat(formData.get('amount')),
+                            points_earned: parseInt(formData.get('points_earned')),
+                            status: 'Completed'
+                        };
+                        data.transactions.push(transaction);
+                        
+                        // Update customer points
+                        const customer = data.customers.find(c => c.id === transaction.customer_id);
+                        if (customer) {
+                            customer.total_points += transaction.points_earned;
+                        }
+                        
+                        renderTransactions();
+                        if (transaction.customer_id === data.settings.current_customer_id) {
+                            updateDashboard();
+                        }
+                        this.reset();
+                    }
+                });
+
+                document.getElementById('addVoucherForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (currentUser && currentUser.role === 'admin') {
+                        const formData = new FormData(this);
+                        const voucher = {
+                            id: data.vouchers.length + 1,
+                            name: formData.get('name'),
+                            points_required: parseInt(formData.get('points_required')),
+                            description: formData.get('description'),
+                            stores: formData.get('stores').split(',').map(s => s.trim()),
+                            active: true
+                        };
+                        data.vouchers.push(voucher);
+                        renderAllVouchers();
+                        this.reset();
+                    } else {
+                        alert('Akses ditolak. Hanya admin yang dapat menambah voucher.');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
